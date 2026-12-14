@@ -1,0 +1,16 @@
+.git
+.gitignore
+.vscode
+.env
+.env.*
+api_key
+stopMonitoring.json
+**/__pycache__
+**/*.pyc
+**/.venv
+**/venv
+README.md
+server/README.md
+server/transit.service
+server/random.txt
+server/start.sh

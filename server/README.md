@@ -1,23 +1,36 @@
-[How to activate the environment](https://flask.palletsprojects.com/en/3.0.x/installation/#activate-the-environment)
+# Transit Backend (`transit.vidur.us`)
 
-Run the server with `flask --app server run`
+Flask backend for live SF Muni arrivals (511.org SIRI StopMonitoring) and Morning Wire RSS feeds for [vidur.us](https://vidur.us).
 
-Run the server for prod with `gunicorn -w 1 "server:app"` with nginx setup correctly
+## Endpoints
 
-run on start up with `sudo systemctl enable transit.service` based on https://www.tderflinger.com/en/deploy-flask-gunicorn-nginx-systemd-raspberrypi
+- `GET /` — Standalone nearby bus display
+- `GET /health` — Health check & cache status JSON
+- `GET /updateData` — Live SF Muni arrivals (90s cached SF snapshot). Defaults to 10 verified stops near 1626 Pierce St; pass `?stops=id1,id2,...` to query specific SFMTA stop IDs.
+- `GET /feeds` — 30-minute cached RSS aggregator (F1, NFL, EDM/Rap/Psych Rock)
 
-Example NGINX config 
+## Environment Variables
+
+- `TRANSIT_API_KEY` (required) — 511.org Open Data token from <https://511.org/open-data/token>
+- `PORT` (optional, default `8080`) — HTTP listen port
+- `CORS_ORIGINS` (optional) — Extra comma-separated CORS origins in addition to `https://vidur.us` and `https://vidurm09.github.io`
+- `TRANSIT_CACHE_TTL` (optional, default `90`) — Seconds to cache 511.org SF snapshot
+- `FEEDS_CACHE_TTL` (optional, default `1800`) — Seconds to cache `/feeds` RSS output
+
+## Local Development
+
+```bash
+python3 -m venv server/.venv
+source server/.venv/bin/activate
+pip install -r server/requirements.txt
+
+export TRANSIT_API_KEY="your-511-org-token"
+gunicorn --chdir server --bind 0.0.0.0:8080 --workers 1 --threads 4 server:app
 ```
-server {
-    listen 80;
-    server_name _;
 
-    location / {
-        proxy_pass http://127.0.0.1:8000/;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_set_header X-Forwarded-Host $host;
-        proxy_set_header X-Forwarded-Prefix /;
-    }
-}
+## Docker
+
+```bash
+docker build -t transit .
+docker run --rm -p 8080:8080 -e TRANSIT_API_KEY="your-511-org-token" transit
 ```

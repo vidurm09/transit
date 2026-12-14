@@ -1,2 +1,17 @@
-server/.venv/*
-server/__pycache__/*
+# Python virtual environments & bytecode
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Secrets & local environment files
+.env
+.env.*
+api_key
+
+# Large raw API dumps
+stopMonitoring.json
+
+# OS / Editor
+.DS_Store
